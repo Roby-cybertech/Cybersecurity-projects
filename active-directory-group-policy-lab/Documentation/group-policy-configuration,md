@@ -1,0 +1,28 @@
+# Group Policy Configuration
+
+I manage Group Policy from the Domain Controller with `gpmc.msc` (Group Policy Management Console). The goal here is to set baselines that matter for security and for SIEM visibility later.
+
+## Policies I'm focusing on
+
+### Audit Policy
+This is the most important GPO for the Wazuh part of the lab. I turned on auditing for:
+- Logon success and failure
+- Account logon / Kerberos events
+- Account management
+- Directory service access
+
+Without those events in Windows Event Logs, Wazuh can't show much when I test authentication from Kali.
+
+### Password and Lockout Policy
+I'm using the domain password and lockout settings to practice real-world account hardening. In the lab I also keep a couple of intentionally weak accounts so I can test what happens when credentials are weak, then write up how I'd fix that (stronger passwords, lockout, and no "Do not require Kerberos preauthentication").
+
+### Department GPOs
+I plan to link smaller policies to department OUs so I can log into Windows 11 as a normal user and see the policy apply with `gpresult /r`. That proves the OU design actually works, not just that folders exist in ADUC.
+
+## Important lab note
+I previously tried a GPO that blocked inbound TCP 445. It broke SMB from Kali to the Domain Controller, so I removed it. In this lab, 445 needs to stay open so I can test and validate controls.
+
+## How I verify
+On the Windows 11 domain-joined machine:
+```text
+gpresult /r
